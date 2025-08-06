@@ -16,8 +16,7 @@ import Sessions from './Sesssions'
 
 import axios from 'axios'
 
-const API_URL = import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
-                import.meta.env.VITE_METASPLOIT_PORT;
+ 
  
    
 function FormPage() {  
@@ -42,23 +41,23 @@ function FormPage() {
   const [sessions, setSessions] = useState([]); 
 
   const getSessions = () => {  
-    if (setRunningCommand != "" ) {
-      return 
-    }
-    else {
-      setRunningCommand("Getting Sessions right now")
-    }
-    axios.get(API_URL + '/get_sessions')
-        .then((response) => {
-            console.log(response)
-            setSessions(response.data)  
-        })
-        .catch((error) => {
-            console.log(error)  
-        })
-        .finally(() => { 
-          setRunningCommand("")
-        })
+    // if (setRunningCommand != "" ) {
+    //   return 
+    // }
+    // else {
+    //   setRunningCommand("Getting Sessions right now")
+    // }
+    // axios.get(API_URL + '/get_sessions')
+    //     .then((response) => {
+    //         console.log(response)
+    //         setSessions(response.data)  
+    //     })
+    //     .catch((error) => {
+    //         console.log(error)  
+    //     })
+    //     .finally(() => { 
+    //       setRunningCommand("")
+    //     })
 }
 
 
@@ -97,28 +96,28 @@ function FormPage() {
 
     }, []);
 
-    const handleDeleteSession = (s) => {  
-      if (runningCommand != "") {
-        alert ("Command already running\n"+runningCommand);
-        return
-      }
+    // const handleDeleteSession = (s) => {  
+    //   if (runningCommand != "") {
+    //     alert ("Command already running\n"+runningCommand);
+    //     return
+    //   }
 
-      console.log("Close session", s) 
-      if (!confirm("Delete and close session in Metasploit?")) return;  
-      setSessions(sessions.filter((obj) => obj.session_id != s.session_id)) 
+    //   console.log("Close session", s) 
+    //   if (!confirm("Delete and close session in Metasploit?")) return;  
+    //   setSessions(sessions.filter((obj) => obj.session_id != s.session_id)) 
  
-      setRunningCommand("Closing Session")
-      axios.get(API_URL + '/close_session/'+s.session_id)
-          .then((response) => {
-              console.log(response) 
-          })
-          .catch((error) => {
-              console.log(error) 
-          }) 
-          .finally(() => {
-            setRunningCommand("")
-          })
-    }
+    //   setRunningCommand("Closing Session")
+    //   axios.get(API_URL + '/close_session/'+s.session_id)
+    //       .then((response) => {
+    //           console.log(response) 
+    //       })
+    //       .catch((error) => {
+    //           console.log(error) 
+    //       }) 
+    //       .finally(() => {
+    //         setRunningCommand("")
+    //       })
+    // }
 
 
 
@@ -163,7 +162,7 @@ function FormPage() {
                   setRunningCommand={setRunningCommand}
               />
           </div>
-          <div>
+          {/* <div>
           {!loading &&
             <>
               <Sessions updateSessions={updateSessions}
@@ -180,7 +179,7 @@ function FormPage() {
                   />
             </>
           }
-          </div>
+          </div> */}
 
         </div> 
 

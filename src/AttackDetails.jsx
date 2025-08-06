@@ -23,7 +23,7 @@ function AttackDetails() {
     const [hasError, setHasError] = useState("") 
 
     useEffect(() => {  
-        axios.get(API_URL+'/attacks/'+attackId)
+        axios.get("http://" + API_URL+'/attacks/'+attackId)
             .then((response) => { 
                 setAttack(response.data)
                 setLoading(false)
@@ -54,9 +54,9 @@ function AttackDetails() {
         {!loading && 
 
 
-      <div className="container" style={{width: "900px"}}>  
+      <div className="container" style={{minWidth: "900px"}}>  
           <div className="row" style={{ marginTop: "2em" }}>
-            <Card title={attackCardTitle(attack)} subTitle={attackCardSubtitle(attack)} style={{ width: "880px" }}>
+            <Card title={attackCardTitle(attack)} subTitle={attackCardSubtitle(attack)} style={{ minWidth: "880px" }}>
   
 
 
@@ -249,19 +249,19 @@ function AttackDetails() {
                     <th  style={{padding:"3px", fontWeight:"normal"}} colSpan={3}>{heading.title}</th>
                 </tr>
             <tr>
-                <th style={{padding:"3px", paddingRight: "20px", fontWeight:"bold"}}>Name</th>
-                <th style={{padding:"3px", paddingRight: "20px", fontWeight:"bold"}}>Current setting</th>
-                <th style={{padding:"3px", paddingRight: "20px", fontWeight:"bold"}}>Required</th>
-                <th style={{padding:"3px", paddingRight: "20px", fontWeight:"bold"}}>Description</th>
+                <th style={{marginLeft:"3px", paddingRight: "20px", fontWeight:"bold"}}>Name</th>
+                <th style={{marginLeft:"3px", paddingRight: "20px", fontWeight:"bold"}}>Current setting</th>
+                <th style={{marginLeft:"3px", paddingRight: "20px", fontWeight:"bold"}}>Required</th>
+                <th style={{marginLeft:"3px", paddingRight: "20px", fontWeight:"bold"}}>Description</th>
             </tr>    
             </thead>
             <tbody>
             {heading.module_options.map((opt) =>(
-                <tr>
-                    <td>{opt.option_name}</td>
-                    <td>{opt.option_value}</td>
-                    <td>{opt.option_required}</td>
-                    <td>{opt.option_description}</td>
+                <tr style={{verticalAlign:"top"}}>
+                    <td style={{paddingRight:"20px"}}>{opt.option_name}</td>
+                    <td style={{paddingRight:"20px"}}>{opt.option_value}</td>
+                    <td style={{paddingRight:"20px"}}>{opt.option_required}</td>
+                    <td style={{paddingRight:"20px"}}>{opt.option_description}</td>
                 </tr>
             ))}
             </tbody>

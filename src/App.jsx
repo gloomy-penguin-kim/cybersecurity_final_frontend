@@ -27,7 +27,7 @@ function App() {
 
 
       const getAllData = async (allData = []) => {
-        let url = API_URL +"/attacks?offset=" + allData.length + "&limit=500"
+        let url = "http://" + API_URL +"/attacks?offset=" + allData.length + "&limit=500"
         console.log("URL: " + url); 
         const response = await axios.get(url);
         const data = await response.data; 

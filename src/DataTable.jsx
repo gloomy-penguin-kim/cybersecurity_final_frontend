@@ -98,7 +98,7 @@ function DataTableGrid ({ attacks }) {
                 <button type="submit" 
                   className="btn btn-primary" 
                   onClick={handleAttackSelection2}
-                  disabled={!selectedAttacks || selectedAttacks.length == 0}>Attack Options
+                  disabled={!selectedAttacks || selectedAttacks.length == 0}>Module Options
                 </button> 
             </div>
       </div>

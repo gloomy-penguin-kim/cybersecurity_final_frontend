@@ -16,7 +16,7 @@ import "./style.css";
 import "primereact/resources/themes/lara-light-indigo/theme.css";
 
 import axios from "axios";
-const API_URL = import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
+const API_URL = "http://" + import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
                 import.meta.env.VITE_METASPLOIT_PORT;
 
 function SetOptions({ setLoading, handleRunHistory, runningCommand, setRunningCommand }) {
@@ -583,6 +583,7 @@ function SetOptions({ setLoading, handleRunHistory, runningCommand, setRunningCo
                 >
                   <b>remove </b>
                 </div>
+{/*                  
                 {item.check_supported == "Yes" && (
                   <>
                     <div style={{ height: "10px" }}></div>
@@ -604,7 +605,8 @@ function SetOptions({ setLoading, handleRunHistory, runningCommand, setRunningCo
                   onClick={() => handleSingleRunExploit(item)}
                 >
                   <b>run exploit</b>
-                </div>
+                </div> */}
+                 
 
                 <div style={{ height: "10px" }}></div>
                 <div
