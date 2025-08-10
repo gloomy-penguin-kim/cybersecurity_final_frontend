@@ -1,30 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom'
-import { classNames } from 'primereact/utils';
+import { Link, useNavigate } from 'react-router-dom' 
 import { FilterMatchMode, FilterService } from 'primereact/api';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { InputText } from 'primereact/inputtext';
-import { Button } from 'primereact/button';
-import { Dropdown } from 'primereact/dropdown';
-import { MultiSelect } from 'primereact/multiselect';
-import { Tag } from 'primereact/tag';
-import {
-  TriStateCheckbox
-} from 'primereact/tristatecheckbox'; 
-import { InputNumber } from 'primereact/inputnumber';
+import { InputText } from 'primereact/inputtext'; 
+import { MultiSelect } from 'primereact/multiselect'; 
  
 import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
+import 'bootstrap/dist/css/bootstrap.css'; 
  
-import 'bootstrap/dist/css/bootstrap.css';
-
-import axios from 'axios'
-
-const API_URL = import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
-                import.meta.env.VITE_METASPLOIT_PORT;
-
-
+import { useSelector, useDispatch } from 'react-redux'
+import { updateValue, updateFilters, updateSelectedRows, resetFilters } from './storeSlice';
 
 // The rule argument should be a string in the format "custom_[field]".
 FilterService.register('custom_activity', (value, filters) => {
@@ -36,30 +23,35 @@ FilterService.register('custom_activity', (value, filters) => {
 });
 
 function DataTableGrid ({ attacks }) {
- 
-    const [rowClick, setRowClick] = useState(true); 
+  const searchValue = useSelector(state => state.store.value)
+  const filtersValues = useSelector(state => state.store.filters)
+  const selectedRowsValues = useSelector(state => state.store.selectedRows)
+  const dispatch = useDispatch()
 
-    const navigate = useNavigate(); 
+  const [rowClick, setRowClick] = useState(true); 
 
-    const [filters, setFilters] = useState({
-        global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-        name: { value: null, matchMode: FilterMatchMode.CONTAINS },
-        module: { value: null, matchMode: FilterMatchMode.CONTAINS },  
-        rank: { value: null, matchMode: FilterMatchMode.IN }, 
-        type: { value: null, matchMode: FilterMatchMode.IN }, 
-        session_required: { value: null, matchMode: FilterMatchMode.IN },  
-        refs: { value: null, matchMode: FilterMatchMode.CONTAINS },
-        description: { value: null, matchMode: FilterMatchMode.CONTAINS }, 
-    }); 
+  const navigate = useNavigate(); 
 
-    const [globalFilterValue, setGlobalFilterValue] = useState(''); 
+  const [filters, setFilters] = useState({
+      global: { value: filtersValues.global, matchMode: FilterMatchMode.CONTAINS },
+      name: { value: filtersValues.name, matchMode: FilterMatchMode.CONTAINS },
+      module: { value: filtersValues.module, matchMode: FilterMatchMode.CONTAINS },  
+      rank: { value: filtersValues.rank, matchMode: FilterMatchMode.IN }, 
+      type: { value: filtersValues.type, matchMode: FilterMatchMode.IN }, 
+      session_required: { value: filtersValues.session_required, matchMode: FilterMatchMode.IN },  
+      refs: { value: filtersValues.refs, matchMode: FilterMatchMode.CONTAINS },
+      description: { value: filtersValues.description, matchMode: FilterMatchMode.CONTAINS }, 
+  }); 
 
-    const [ranks]  = useState(['Excellent','Great','Good','Normal','Average','Manual'])
-    const [checks] = useState(['yes','no'])
-    const [types]  = useState(['exploits','auxiliary','post'])
-  
-     
-    const [selectedAttacks, setSelectedAttacks] = useState([]);  
+  const [globalFilterValue, setGlobalFilterValue] = useState(searchValue); 
+
+  const [ranks]  = useState(['Excellent','Great','Good','Normal','Average','Manual'])
+  const [checks] = useState(['yes','no'])
+  const [types]  = useState(['exploits','auxiliary','post']) 
+
+  const [filtersValues_name, setFiltersValues_name] = useState(filtersValues.name); 
+  const [filtersValues_module, setFiltersValues_module] = useState(filtersValues.module); 
+
 
   const onGlobalFilterChange = (e) => {
     const value = e.target.value;
@@ -68,20 +60,54 @@ function DataTableGrid ({ attacks }) {
     _filters['global'].value = value;
     setFilters(_filters);
     setGlobalFilterValue(value);
-  };
+    dispatch(updateValue(value)); 
+  }; 
 
-  const handleAttackSelection2 = () => { 
-    console.log("selectedAttacks", selectedAttacks) 
-    if (selectedAttacks.length > 0) {
+  useEffect(() => {
+    onGlobalFilterChange({target: { value: searchValue}});
+    setFilters({
+      global: { value: filtersValues.global, matchMode: FilterMatchMode.CONTAINS },
+      name: { value: filtersValues.name, matchMode: FilterMatchMode.CONTAINS },
+      module: { value: filtersValues.module, matchMode: FilterMatchMode.CONTAINS },  
+      rank: { value: filtersValues.rank, matchMode: FilterMatchMode.IN }, 
+      type: { value: filtersValues.type, matchMode: FilterMatchMode.IN }, 
+      session_required:{ value: filtersValues.session_required, matchMode: FilterMatchMode.IN },  
+      refs: { value: filtersValues.refs, matchMode: FilterMatchMode.CONTAINS },
+      description: { value: filtersValues.description, matchMode: FilterMatchMode.CONTAINS }, 
+      })
+    setFiltersValues_name(filtersValues.name)
+    setFiltersValues_module(filtersValues.module)
+  },[])
+
+  const handleAttackSelection2 = () => {  
+    if (selectedRowsValues.length > 0) {
       let ids = []
-      for (let i = 0; i < selectedAttacks.length; i++) { 
-        ids.push("attackIds=" + selectedAttacks[i].attack_id)
+      for (let i = 0; i < selectedRowsValues.length; i++) { 
+        ids.push("attackIds=" + selectedRowsValues[i].attack_id)
       }
       navigate({
         pathname: '/app',
         search: '?' + ids.join("&"),
       });  
     } 
+  }
+
+  const handleClearSelection = () => {
+      onGlobalFilterChange({target: { value: ""}});
+      setFilters({
+        global: { value: "", matchMode: FilterMatchMode.CONTAINS },
+        name: { value: "", matchMode: FilterMatchMode.CONTAINS },
+        module: { value: "", matchMode: FilterMatchMode.CONTAINS },  
+        rank: { value: "", matchMode: FilterMatchMode.IN }, 
+        type: { value: "", matchMode: FilterMatchMode.IN }, 
+        session_required:{ value: "", matchMode: FilterMatchMode.IN },  
+        refs: { value: "", matchMode: FilterMatchMode.CONTAINS },
+        description: { value: "", matchMode: FilterMatchMode.CONTAINS }, 
+    }) 
+    dispatch(resetFilters()) 
+    setFiltersValues_name("")
+    setFiltersValues_module("") 
+    dispatch(updateSelectedRows([]))
   }
 
   const renderHeader = () => {
@@ -97,13 +123,62 @@ function DataTableGrid ({ attacks }) {
             <div className="col-sm" style={{textAlign:"right"}}>   
                 <button type="submit" 
                   className="btn btn-primary" 
+                  onClick={handleClearSelection} 
+                  >Reset Table
+                </button> 
+                <div style={{width:"10px", display:"inline-block"}}></div>
+                <button type="submit" 
+                  className="btn btn-primary" 
                   onClick={handleAttackSelection2}
-                  disabled={!selectedAttacks || selectedAttacks.length == 0}>Module Options
+                  disabled={!selectedRowsValues || selectedRowsValues.length == 0}>View Module Options
                 </button> 
             </div>
       </div>
     );
   }; 
+
+
+  const lockTemplate = (rowData) => {   
+        let linkTo = "/app?attackId="+rowData.attack_id
+        // target="_blank" rel="noopener noreferrer"
+        return <Link to={linkTo} >{rowData.name}</Link>
+};
+
+  const nameRowFilterTemplate = (
+    options
+  ) => {
+    return (
+      <InputText 
+        value={filtersValues_name}
+        onChange={(e) => {
+            options.filterApplyCallback(e.target.value) 
+            setFiltersValues_name(e.target.value); 
+            dispatch(updateFilters({name: "name", value: e.target.value}))
+          }
+        } 
+        placeholder="Search by Name"
+        className="p-column-filter" 
+      />
+    );
+  };
+
+  const moduleRowFilterTemplate = (
+    options
+  ) => {
+    return (
+      <InputText 
+        value={filtersValues_module}
+        onChange={(e) => {
+            options.filterApplyCallback(e.target.value) 
+            setFiltersValues_module(e.target.value); 
+            dispatch(updateFilters({name: "module", value: e.target.value}))
+          }
+        } 
+        placeholder="Search by Module"
+        className="p-column-filter" 
+      />
+    );
+  };
 
   const rankRowFilterTemplate = (
     options
@@ -112,8 +187,10 @@ function DataTableGrid ({ attacks }) {
       <MultiSelect
         value={options.value}
         options={ranks}
-        onChange={(e) =>
-          options.filterApplyCallback(e.value)
+        onChange={(e) => {
+            options.filterApplyCallback(e.value) 
+            dispatch(updateFilters({name: "rank", value: e.value}))
+          }
         } 
         placeholder="Select One"
         className="p-column-filter"
@@ -123,14 +200,6 @@ function DataTableGrid ({ attacks }) {
     );
   };
 
-
-  const lockTemplate = (rowData, options) => {   
-        let linkTo = "/app?attackId="+rowData.attack_id
-        // target="_blank" rel="noopener noreferrer"
-        return <Link to={linkTo} >{rowData.name}</Link>
-};
-
-
   const typeRowFilterTemplate = (
     options
   ) => {
@@ -138,8 +207,10 @@ function DataTableGrid ({ attacks }) {
       <MultiSelect
         value={options.value}
         options={types}
-        onChange={(e) =>
-          options.filterApplyCallback(e.value)
+        onChange={(e) => {
+            options.filterApplyCallback(e.value)
+            dispatch(updateFilters({name: "type", value: e.value}))
+          }
         } 
         placeholder="Select One"
         className="p-column-filter"
@@ -155,8 +226,10 @@ function DataTableGrid ({ attacks }) {
       <MultiSelect
         value={options.value}
         options={checks}
-        onChange={(e) =>
-          options.filterApplyCallback(e.value)
+        onChange={(e) => {
+            options.filterApplyCallback(e.value)
+            dispatch(updateFilters({name: "session_required", value: e.value}))
+          }
         } 
         placeholder="Select One"
         className="p-column-filter"
@@ -190,8 +263,11 @@ function DataTableGrid ({ attacks }) {
         header={header}
         emptyMessage="No data found."
         selectionMode={rowClick ? null : 'checkbox'} 
-        selection={selectedAttacks} 
-        onSelectionChange={(e) => setSelectedAttacks(e.value)} 
+        selection={selectedRowsValues} 
+        onSelectionChange={(e) => { 
+            dispatch(updateSelectedRows(e.value))
+          }
+        } 
         tableStyle={{ minWidth: '125rem' }}
         size="small"  
         stripedRows
@@ -204,6 +280,7 @@ function DataTableGrid ({ attacks }) {
           body={lockTemplate}
           filterPlaceholder="Search by name"
           style={{ minWidth: '35rem' }}
+          filterElement={nameRowFilterTemplate}
         />
         <Column
           field="module"
@@ -211,15 +288,15 @@ function DataTableGrid ({ attacks }) {
           sortable
           filter
           filterPlaceholder="Search by module"
-          style={{ minWidth: '12rem' }}
+          style={{ minWidth: '30rem' }}
+          filterElement={moduleRowFilterTemplate}
         />
         <Column
           field="rank"
           header="Rank"
           showFilterMenu={false}
           filterMenuStyle={{ width: '14rem' }}
-          style={{ minWidth: '12rem' }}
-          //body={statusBodyTemplate}
+          style={{ minWidth: '12rem' }} 
           filter
           filterElement={rankRowFilterTemplate}
         />
@@ -228,8 +305,7 @@ function DataTableGrid ({ attacks }) {
           header="Type"
           showFilterMenu={false}
           filterMenuStyle={{ width: '14rem' }}
-          style={{ minWidth: '12rem' }}
-          //body={statusBodyTemplate}
+          style={{ minWidth: '12rem' }} 
           filter
           filterElement={typeRowFilterTemplate}
         />

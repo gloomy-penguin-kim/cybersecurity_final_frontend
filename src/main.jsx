@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import React, { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -15,27 +15,20 @@ import { CookiesProvider } from 'react-cookie';
 
 import { PrimeReactProvider } from "primereact/api";
 
-createRoot(document.getElementById('root')).render(
-<CookiesProvider>
-  <PrimeReactProvider>
-  {/* <StrictMode>
-    <App />
-  </StrictMode> */}
-  <BrowserRouter>
-   
+
+import store from './store'
+import { Provider } from 'react-redux'
 
 
-      {/* <Routes> 
-            <Route path="/static" element={<DataTableGrid />} /> 
-            <Route path="/static/run" element={<FormPage />} /> 
-            <Route path="/static/attack/:attackId" element={<AttackDetails />} /> 
-      </Routes> */}
-
-      <App/>
-  
-  </BrowserRouter>
-
-  </PrimeReactProvider>
-  </CookiesProvider>
+createRoot(document.getElementById('root')).render( 
+  <React.StrictMode>
+  <Provider store={store}>
+    <PrimeReactProvider> 
+      <BrowserRouter> 
+          <App/> 
+      </BrowserRouter> 
+    </PrimeReactProvider> 
+  </Provider>
+  </React.StrictMode>
   
 )

@@ -10,8 +10,8 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import "./style.css"
 
-const API_URL = import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
-                import.meta.env.VITE_METASPLOIT_PORT;
+const API_URL = "" //import.meta.env.VITE_METASPLOIT_API_URL + ":" + 
+                //import.meta.env.VITE_METASPLOIT_PORT;
 
                 
 

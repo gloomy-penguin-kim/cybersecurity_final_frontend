@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react'; 
+import React from 'react'; 
 import { Accordion, AccordionTab } from 'primereact/accordion';
  
 import { Card } from 'primereact/card';
 import { InputTextarea } from 'primereact/inputtextarea'; 
 
 
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 
 import "./style.css" 
